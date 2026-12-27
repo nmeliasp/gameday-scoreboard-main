@@ -27,13 +27,9 @@ MODE_OPTIONS = [
 # The main board's display: display_name in apps.h, in Display order
 DISPLAY_OPTIONS = [
     "Scoreboard",
-    "F1",
-    "Stocks & Crypto",
     "Flight Tracker",
     "Weather",
-    "Golf",
-    "NASCAR",
-    "Creator Stats",
+    "Power",
 ]
 
 CONFIG_SCHEMA = (

@@ -11,11 +11,18 @@ namespace homepower {
 // Which figure a Home Assistant sensor feeds.
 enum class Kind : uint8_t { SOLAR = 0, HOME = 1, GRID = 2, kCount = 3 };
 
+constexpr int kHours = 24;
+
 // Latest figures, in kW; grid below 0 exports.
 struct Feed {
   float v[(int) Kind::kCount]{};
   bool has[(int) Kind::kCount]{};
   uint32_t at_ms[(int) Kind::kCount]{};
+  // Today's hours from Home Assistant, kWh each
+  float imp[kHours]{}, exp[kHours]{}, sun[kHours]{};
+  uint8_t hours{0};  // hours sent, midnight on; 0 none
+  uint32_t hours_ms{0};
+  uint32_t gen{0};  // bumps on each new set
 };
 
 inline Feed &feed() {
@@ -26,13 +33,25 @@ inline Feed &feed() {
 // From the YAML's sensors; NaN clears it.
 void set(Kind k, float kw);
 
-// "3.40", "12.3", "105"; kW, no sign.
+// Comma lists of kWh per hour, midnight first.
+void set_hours(const std::string &imp, const std::string &exp, const std::string &sun);
+
+// "3.40", "12.3", "105"; no sign.
 std::string kw_text(float kw);
+
+// One hour's bar, in kWh: up, solar part, down.
+struct HourBar {
+  float grid{0}, solar{0}, sent{0};
+};
+HourBar hour_bar(const Feed &f, int i);
 
 class PowerApp final : public espn::App {
  public:
   // Older than this shows gray.
   static constexpr uint32_t kStaleMs = 10 * 60 * 1000;
+  // Hours older than this fall back to live.
+  static constexpr uint32_t kHoursStaleMs = 30 * 60 * 1000;
+  static constexpr int kChartMaxW = 128, kChartMaxH = 48;
 
   espn::Display id() const override { return espn::Display::POWER; }
   const char *const *hosts() const override;
@@ -45,9 +64,20 @@ class PowerApp final : public espn::App {
   void frame(int w, int h, int64_t now, espn::AppFrame &out) const override;
   uint32_t redraw_ms() const override { return 2000; }
 
+  bool chart_ready() const;
+  // The chart's 2-bit bitmap, w by h.
+  const uint8_t *chart(int w, int h) const;
+
  private:
   bool fresh_(Kind k) const;
   std::string ticker_() const;
+  void live_(int w, int h, espn::AppFrame &out) const;
+  void bars_(int w, int h, espn::AppFrame &out) const;
+
+  // Two buffers: a new chart, a new address
+  mutable uint8_t buf_[2][kChartMaxW * kChartMaxH / 4]{};
+  mutable uint8_t cur_{0};
+  mutable uint32_t drawn_key_{0};
 };
 
 }  // namespace homepower

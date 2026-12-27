@@ -24,3 +24,14 @@ sensor:
     internal: true
     on_value:
       - lambda: homepower::set(homepower::Kind::GRID, x);
+
+# Today's hourly kWh, sent by a Home Assistant automation
+api:
+  actions:
+    - action: set_energy_hours
+      variables:
+        grid_in: string
+        grid_out: string
+        solar: string
+      then:
+        - lambda: homepower::set_hours(grid_in, grid_out, solar);

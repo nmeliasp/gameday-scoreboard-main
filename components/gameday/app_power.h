@@ -45,15 +45,22 @@ struct HourBar {
 };
 HourBar hour_bar(const Feed &f, int i);
 
+// The hourly chart, or the live figures alone.
+enum class View : uint8_t { CHART = 0, NOW = 1 };
+
 class PowerApp final : public espn::App {
  public:
+  explicit PowerApp(View v = View::CHART) : view_(v) {}
   // Older than this shows gray.
   static constexpr uint32_t kStaleMs = 10 * 60 * 1000;
   // Hours older than this fall back to live.
   static constexpr uint32_t kHoursStaleMs = 30 * 60 * 1000;
   static constexpr int kChartMaxW = 128, kChartMaxH = 48;
 
-  espn::Display id() const override { return espn::Display::POWER; }
+  // Power Now takes the unused slot 6
+  espn::Display id() const override {
+    return this->view_ == View::NOW ? espn::Display::NASCAR : espn::Display::POWER;
+  }
   const char *const *hosts() const override;
   void state(JsonObject out, int64_t now) const override;
   espn::AppContent content(int64_t now) const override;
@@ -77,6 +84,7 @@ class PowerApp final : public espn::App {
   // Two buffers: a new chart, a new address
   mutable uint8_t buf_[2][kChartMaxW * kChartMaxH / 4]{};
   mutable uint8_t cur_{0};
+  View view_{View::CHART};
   mutable uint32_t drawn_key_{0};
 };
 

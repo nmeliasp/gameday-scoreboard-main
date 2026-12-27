@@ -30,6 +30,7 @@ DISPLAY_OPTIONS = [
     "Flight Tracker",
     "Weather",
     "Power",
+    "Power Now",
 ]
 
 CONFIG_SCHEMA = (

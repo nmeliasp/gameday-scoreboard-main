@@ -52,8 +52,8 @@ inline const char *display_key(Display d) {
       return "weather";
     case Display::GOLF:
       return "golf";
-    case Display::NASCAR:
-      return "nascar";
+    case Display::NASCAR:  // slot 6 is Power Now here
+      return "powernow";
     case Display::POWER:
       return "power";
     default:
@@ -75,7 +75,7 @@ inline const char *display_name(Display d) {
     case Display::GOLF:
       return "Golf";
     case Display::NASCAR:
-      return "NASCAR";
+      return "Power Now";
     case Display::POWER:
       return "Power";
     default:

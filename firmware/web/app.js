@@ -1256,7 +1256,7 @@
   const mainDisplay = () => Number((S && S.display) || 0);
   const hasDisplay = (id) => ((S && S.displays) || []).some((d) => d.id === id);
   const GOLF_ID = 5;
-  const NASCAR_ID = 6;
+  const NASCAR_ID = -2;  // slot 6 is Power Now here
   const CREATORS_ID = -1;  // slot 7 is Power here
   const AREA_NAMES = { bottom: "the bottom half", right2: "the right two panels", right1: "the right panel" };
   // [value, label, hint]: old choices, the scoreboard, displays

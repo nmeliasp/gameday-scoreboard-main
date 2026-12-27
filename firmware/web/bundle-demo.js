@@ -1107,7 +1107,7 @@ const displayName = (id) => (((S && S.displays) || []).find((d) => d.id === id) 
 const mainDisplay = () => Number((S && S.display) || 0);
 const hasDisplay = (id) => ((S && S.displays) || []).some((d) => d.id === id);
 const GOLF_ID = 5;
-const NASCAR_ID = 6;
+const NASCAR_ID = -2;
 const CREATORS_ID = -1;
 const AREA_NAMES = { bottom: "the bottom half", right2: "the right two panels", right1: "the right panel" };
 const splitOffered = (show) => {

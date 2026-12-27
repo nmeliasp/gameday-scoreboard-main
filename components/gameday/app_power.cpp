@@ -63,7 +63,6 @@ int parse_list(const std::string &s, float *out) {
   return n;
 }
 
-const char *kNames[] = {"SOLAR", "HOME", "GRID"};
 
 std::string kwh_text(float v) {
   char buf[12];
@@ -170,14 +169,14 @@ std::string PowerApp::ticker_() const {
       s += "  \xC2\xB7  ";
     s += t;
   };
-  if (this->chart_ready()) {
+  if (this->view_ == View::CHART && this->chart_ready()) {
     float imp = 0, exp = 0, sun = 0;
     for (int i = 0; i < f.hours; i++) {
       imp += f.imp[i];
       exp += f.exp[i];
       sun += f.sun[i];
     }
-    part("Today: solar " + kwh_text(sun) + " kWh, from grid " + kwh_text(imp) + " kWh, sent " + kwh_text(exp) +
+    part("Today: solar " + kwh_text(sun) + " kWh, imported " + kwh_text(imp) + " kWh, exported " + kwh_text(exp) +
          " kWh");
   }
   if (f.has[0])
@@ -189,7 +188,7 @@ std::string PowerApp::ticker_() const {
     if (std::fabs(g) < 0.005f)
       part("Grid: even");
     else
-      part(std::string(g < 0 ? "Sending " : "Buying ") + kw_text(g) + " kW " + (g < 0 ? "to" : "from") + " the grid");
+      part(std::string(g < 0 ? "Exporting " : "Importing ") + kw_text(g) + " kW " + (g < 0 ? "to" : "from") + " the grid");
   }
   return s;
 }
@@ -246,26 +245,40 @@ void PowerApp::live_(int w, int h, AppFrame &out) const {
   const Feed &f = feed();
   const float g = f.v[2];
   const bool exporting = f.has[2] && g < 0;
-  const uint32_t ink[] = {kSun, kHome, exporting ? kExport : kImport};
-  const char *grid_word = !f.has[2] ? "GRID" : exporting ? "SELL" : "BUY";
+  const bool even = f.has[2] && std::fabs(g) < 0.005f;
+  const uint32_t net_ink = !this->fresh_(Kind::GRID) ? kStale : exporting ? kExport : kImport;
+  const char *net_word = !f.has[2] ? "" : even ? "EVEN" : exporting ? "EXPORTING" : "IMPORTING";
   auto value = [&](int i) -> std::string { return f.has[i] ? kw_text(f.v[i]) : std::string("--"); };
-  auto color = [&](int i) -> uint32_t { return this->fresh_((Kind) i) ? ink[i] : kStale; };
+  auto color = [&](int i, uint32_t c) -> uint32_t { return this->fresh_((Kind) i) ? c : kStale; };
+  // Bars share one scale: the larger of the two
+  const float top = std::fmax(std::fmax(f.has[0] ? f.v[0] : 0, f.has[1] ? f.v[1] : 0), 0.1f);
+  auto bar = [&](int x, int y, int bw, int i, uint32_t c) {
+    fill(out, x, y, bw, 2, 0x202020);
+    if (f.has[i])
+      fill(out, x, y, (int) lroundf(bw * std::fmin(std::fmax(f.v[i], 0.0f) / top, 1.0f)), 2, color(i, c));
+  };
+  // Solar and home rows, each with its bar
+  const int cw = w >= 128 ? 62 : w;
+  add(out, 0, 2, 30, BoardFont::S8, AppAlign::LEFT, kLabel, "SOLAR");
+  add(out, 30, 0, cw - 30, BoardFont::S12, AppAlign::RIGHT, color(0, kSun), value(0));
+  bar(0, 12, cw, 0, kSun);
+  add(out, 0, 16, 30, BoardFont::S8, AppAlign::LEFT, kLabel, "HOME");
+  add(out, 30, 14, cw - 30, BoardFont::S12, AppAlign::RIGHT, color(1, kHome), value(1));
+  bar(0, 26, cw, 1, kHome);
+  const std::string net = f.has[2] ? kw_text(g) : std::string("--");
   if (w >= 128) {
-    const int cw = w / 3;
-    for (int i = 0; i < 3; i++) {
-      const int x = i * cw;
-      add(out, x, 4, cw, BoardFont::S8, AppAlign::CENTER, kLabel, i == 2 ? grid_word : kNames[i]);
-      add(out, x, 16, cw, BoardFont::S16, AppAlign::CENTER, color(i), value(i));
-      add(out, x, 34, cw, BoardFont::S8, AppAlign::CENTER, kLabel, "kW");
-    }
-  } else {
-    const int pitch = h >= 51 ? 17 : 16;
-    for (int i = 0; i < 3; i++) {
-      const int y = i * pitch;
-      add(out, 0, y + 5, 26, BoardFont::S8, AppAlign::LEFT, kLabel, i == 2 ? grid_word : kNames[i]);
-      add(out, 26, y, w - 26, BoardFont::S16, AppAlign::RIGHT, color(i), value(i));
-    }
+    // The net, big, on the right
+    const int x = 66, nw = w - 66;
+    add(out, x, 2, nw, BoardFont::S8, AppAlign::CENTER, kLabel, "NET kW");
+    add(out, x, 12, nw, BoardFont::S24, AppAlign::CENTER, net_ink, net);
+    add(out, x, 38, nw, BoardFont::S8, AppAlign::CENTER, net_ink, net_word);
+    return;
   }
+  (void) h;
+  // Word on its own line, then the net
+  add(out, 0, 29, w, BoardFont::S8, AppAlign::LEFT, net_ink, net_word);
+  add(out, 0, 41, 26, BoardFont::S8, AppAlign::LEFT, kLabel, "NET");
+  add(out, 26, 36, w - 26, BoardFont::S16, AppAlign::RIGHT, net_ink, net);
 }
 
 void PowerApp::bars_(int w, int h, AppFrame &out) const {
@@ -320,12 +333,13 @@ void PowerApp::bars_(int w, int h, AppFrame &out) const {
 
 void PowerApp::frame(int w, int h, int64_t /*now*/, AppFrame &out) const {
   const Feed &f = feed();
-  if (!this->chart_ready() && !f.has[0] && !f.has[1] && !f.has[2]) {
+  const bool live = f.has[0] || f.has[1] || f.has[2];
+  if (!live && (this->view_ == View::NOW || !this->chart_ready())) {
     out.message = "Waiting for Home Assistant";
     out.ticker = "Power: add this panel to Home Assistant to see your solar and home use";
     return;
   }
-  if (this->chart_ready())
+  if (this->view_ == View::CHART && this->chart_ready())
     this->bars_(w, h, out);
   else
     this->live_(w, h, out);

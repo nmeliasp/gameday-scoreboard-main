@@ -12,7 +12,8 @@ namespace espn {
 void register_apps(AppSlots &slots) {
   app_register(slots, app_new<::flights::FlightsApp>());
   app_register(slots, app_new<::wx::WeatherApp>());
-  app_register(slots, app_new<::homepower::PowerApp>());
+  app_register(slots, app_new<::homepower::PowerApp>(::homepower::View::CHART));
+  app_register(slots, app_new<::homepower::PowerApp>(::homepower::View::NOW));
 }
 
 }  // namespace espn

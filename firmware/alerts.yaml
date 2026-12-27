@@ -1,0 +1,41 @@
+# Home Assistant alerts that take over the panel.
+# Entity IDs are substitutions; override them per build.
+substitutions:
+  alert_alarm_entity: alarm_control_panel.alarmo
+  alert_doorbell_entity: binary_sensor.camera1_visitor
+  alert_doorbell_secs: "20"
+
+text_sensor:
+  - platform: homeassistant
+    id: alert_alarm
+    entity_id: ${alert_alarm_entity}
+    internal: true
+    on_value:
+      - lambda: homealert::set_alarm(x);
+
+binary_sensor:
+  - platform: homeassistant
+    id: alert_doorbell
+    entity_id: ${alert_doorbell_entity}
+    internal: true
+    on_press:
+      - lambda: homealert::doorbell(${alert_doorbell_secs});
+
+# Home Assistant can also send its own
+api:
+  actions:
+    - action: show_alert
+      variables:
+        title: string
+        message: string
+        seconds: int
+      then:
+        - lambda: 'homealert::show(title, message, seconds > 0 ? (uint32_t) seconds : 15);'
+    - action: set_alarm_detail
+      variables:
+        detail: string
+      then:
+        - lambda: homealert::set_detail(detail);
+    - action: clear_alert
+      then:
+        - lambda: homealert::clear_pop();

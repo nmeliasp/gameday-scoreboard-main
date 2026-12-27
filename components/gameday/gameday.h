@@ -22,6 +22,7 @@
 
 #include "alerts.h"
 #include "apps.h"
+#include "app_alert.h"
 #include "app_power.h"
 #include "auto_update.h"
 #include "badge.h"
@@ -1420,10 +1421,15 @@ class GamedayComponent : public Component, public AsyncWebHandler {
 
   // ---- Other displays (apps.h) ----
   ::espn::Display main_display_() const {
+    // A Home Assistant alert takes the panel
+    if (::homealert::takeover(millis()))
+      return ::espn::Display::GOLF;
     return ::espn::display_effective(this->turns_on() ? (uint8_t) this->turn_.cur : this->split_prefs_.display,
                                      ::espn::app_slots().mask());
   }
   ::espn::Turns turn_;
+  bool alert_on_{false};
+  uint32_t alert_gen_{0};
   uint8_t showing_pub_{0xFF};  // the Showing select's last
   select::Select *showing_select_{nullptr};
   // Per second, before idle_update_; true: redraw

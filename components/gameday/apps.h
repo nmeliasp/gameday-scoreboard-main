@@ -50,8 +50,8 @@ inline const char *display_key(Display d) {
       return "flights";
     case Display::WEATHER:
       return "weather";
-    case Display::GOLF:
-      return "golf";
+    case Display::GOLF:  // slot 5 is alerts here
+      return "alert";
     case Display::NASCAR:  // slot 6 is Power Now here
       return "powernow";
     case Display::POWER:
@@ -73,7 +73,7 @@ inline const char *display_name(Display d) {
     case Display::WEATHER:
       return "Weather";
     case Display::GOLF:
-      return "Golf";
+      return "Alert";
     case Display::NASCAR:
       return "Power Now";
     case Display::POWER:

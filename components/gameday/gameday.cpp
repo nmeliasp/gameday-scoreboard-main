@@ -101,7 +101,7 @@ void note_panel_power(bool on) {
 static const char *const USER_AGENT = ::espn::kUserAgent;
 // Log names, indexed by Source.
 static const char *const HOST_NAMES[::espn::kSourceCount] = {"ESPN",    "MLB",     "HockeyTech", "F1",     "Markets",
-                                                             "Flights", "Weather", "Golf",       "PowerNow", "Power"};
+                                                             "Flights", "Weather", "Alert",      "PowerNow", "Power"};
 
 static const uint32_t MINUTE = 60 * 1000;
 static const uint32_t SCHEDULE_INTERVAL = 6 * 60 * MINUTE;
@@ -717,6 +717,9 @@ void GamedayComponent::publish_selects_() {
 }
 
 void GamedayComponent::publish_showing_() {
+  // Home Assistant has no Alert option
+  if (::homealert::takeover(millis()))
+    return;
   const ::espn::Display d = this->main_display_();
   if (this->showing_select_ == nullptr || this->showing_pub_ == (uint8_t) d)
     return;
@@ -2755,6 +2758,16 @@ void GamedayComponent::idle_tick_() {
   const ::espn::Turns was = this->turn_;
   bool redraw = this->turns_tick_();
   redraw = this->idle_update_() || redraw;
+  // An alert starting, changing or ending
+  const bool alert = ::homealert::takeover(millis());
+  const uint32_t alert_gen = ::homealert::state().gen;
+  if (alert != this->alert_on_ || alert_gen != this->alert_gen_) {
+    this->alert_on_ = alert;
+    this->alert_gen_ = alert_gen;
+    redraw = true;
+    if (!alert)
+      this->publish_showing_();
+  }
   this->a2_tick_();
   this->apps_tick_();
   const bool turned = was.why != this->turn_.why || was.next != this->turn_.next || was.hold != this->turn_.hold;
@@ -8028,6 +8041,9 @@ void GamedayComponent::rebuild_state_(const UpdateFields *f) {
   JsonArray displays = doc["displays"].to<JsonArray>();
   for (int i = 0; i < ::espn::kDisplayCount; i++) {
     if (!::espn::display_has(slots.mask(), i))
+      continue;
+    // Alerts never join the page's list
+    if (i == (int) ::espn::Display::GOLF)
       continue;
     const ::espn::Display d = (::espn::Display) i;
     JsonObject o = displays.add<JsonObject>();

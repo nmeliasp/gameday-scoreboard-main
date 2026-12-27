@@ -12,6 +12,8 @@ packages:
   common: !include gameday-common.yaml
   # Home solar and use from Home Assistant
   power: !include power.yaml
+  # Alarm and doorbell alerts from Home Assistant
+  alerts: !include alerts.yaml
   # Arcade launch button; -s arcade false leaves it out
   arcade: !include
     file: pages/arcade.yaml

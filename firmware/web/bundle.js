@@ -1108,7 +1108,7 @@ const mainDisplay = () => Number((S && S.display) || 0);
 const hasDisplay = (id) => ((S && S.displays) || []).some((d) => d.id === id);
 const GOLF_ID = 5;
 const NASCAR_ID = 6;
-const CREATORS_ID = 7;
+const CREATORS_ID = -1;
 const AREA_NAMES = { bottom: "the bottom half", right2: "the right two panels", right1: "the right panel" };
 const splitOffered = (show) => {
 const out = (S.split_at === "bottom" ? "1234" : "01234").split("").map((c) => [Number(c), ...SPLIT_CHOICES[c]]);
@@ -2489,6 +2489,7 @@ setTimeout(() => $("#q").focus(), 50);
 const tabsShown = new Set();
 for (const lg of Object.keys(LEAGUES)) {
 if (!TEAMS.some((t) => t[0] === lg) || tabsShown.has(LEAGUES[lg].tab)) continue;
+if (LEAGUES[lg].board === "golf" || LEAGUES[lg].board === "racing") continue;
 tabsShown.add(LEAGUES[lg].tab);
 const b = el("button", null, LEAGUES[lg].tab);
 b.dataset.lg = lg;

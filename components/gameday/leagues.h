@@ -28,7 +28,7 @@ enum class Source : uint8_t {
   WEATHER = 6,
   GOLF = 7,
   NASCAR = 8,
-  CREATORS = 9
+  POWER = 9
 };
 static const size_t kSourceCount = 10;
 static const size_t kGameSourceCount = 3;

@@ -129,9 +129,9 @@ inline TickerTag area_tag(AreaView v, SplitShow show, const std::string &abbr, u
           t.icon = TagIcon::FLAG;
           t.color = 0xFFB300;
           break;
-        case Display::CREATORS:
-          t.icon = TagIcon::PERSON;
-          t.color = 0xF08CB4;
+        case Display::POWER:
+          t.icon = TagIcon::CHART;
+          t.color = 0xFFC800;
           break;
         default:
           break;

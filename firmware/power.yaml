@@ -1,0 +1,26 @@
+# The Power display's figures, pushed by Home Assistant.
+# Entity IDs are substitutions; override them per build.
+substitutions:
+  power_solar_entity: sensor.envoy_solar_current_power_production
+  power_home_entity: sensor.envoy_solar_current_power_consumption
+  power_grid_entity: sensor.envoy_solar_current_net_power_consumption
+
+sensor:
+  - platform: homeassistant
+    id: power_solar
+    entity_id: ${power_solar_entity}
+    internal: true
+    on_value:
+      - lambda: homepower::set(homepower::Kind::SOLAR, x);
+  - platform: homeassistant
+    id: power_home
+    entity_id: ${power_home_entity}
+    internal: true
+    on_value:
+      - lambda: homepower::set(homepower::Kind::HOME, x);
+  - platform: homeassistant
+    id: power_grid
+    entity_id: ${power_grid_entity}
+    internal: true
+    on_value:
+      - lambda: homepower::set(homepower::Kind::GRID, x);

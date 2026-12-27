@@ -22,6 +22,7 @@
 
 #include "alerts.h"
 #include "apps.h"
+#include "app_power.h"
 #include "auto_update.h"
 #include "badge.h"
 #include "bets.h"

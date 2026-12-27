@@ -1257,7 +1257,7 @@
   const hasDisplay = (id) => ((S && S.displays) || []).some((d) => d.id === id);
   const GOLF_ID = 5;
   const NASCAR_ID = 6;
-  const CREATORS_ID = 7;
+  const CREATORS_ID = -1;  // slot 7 is Power here
   const AREA_NAMES = { bottom: "the bottom half", right2: "the right two panels", right1: "the right panel" };
   // [value, label, hint]: old choices, the scoreboard, displays
   const splitOffered = (show) => {
@@ -2756,6 +2756,7 @@
   const tabsShown = new Set();
   for (const lg of Object.keys(LEAGUES)) {
     if (!TEAMS.some((t) => t[0] === lg) || tabsShown.has(LEAGUES[lg].tab)) continue;
+    if (LEAGUES[lg].board === "golf" || LEAGUES[lg].board === "racing") continue;  // golf, racing left out
     tabsShown.add(LEAGUES[lg].tab);
     const b = el("button", null, LEAGUES[lg].tab);
     b.dataset.lg = lg;

@@ -3,10 +3,15 @@
 # for 1-4 panels or a 2x2, chosen on device page.
 substitutions:
   variant: "moonhub75"
+  # Custom build: never take Apollo's releases over it
+  update_source: "https://nmeliasp.github.io/gameday-scoreboard-main/firmware/${variant}/manifest.json"
+  beta_update_source: "https://nmeliasp.github.io/gameday-scoreboard-main/firmware/${variant}-beta/manifest.json"
 
 packages:
   controller: !include controllers/moonhub75.yaml
   common: !include gameday-common.yaml
+  # Home solar and use from Home Assistant
+  power: !include power.yaml
   # Arcade launch button; -s arcade false leaves it out
   arcade: !include
     file: pages/arcade.yaml
@@ -15,5 +20,5 @@ packages:
 # Lets ESPHome Device Builder adopt a panel it discovers: the adopted config
 # is a short file that pulls this one in from GitHub.
 dashboard_import:
-  package_import_url: github://ApolloAutomation/gameday-scoreboard-main/firmware/gameday.yaml@main
+  package_import_url: github://nmeliasp/gameday-scoreboard-main/firmware/gameday.yaml@custom/power
   import_full_config: false

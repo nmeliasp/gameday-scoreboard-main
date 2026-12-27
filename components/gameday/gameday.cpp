@@ -101,7 +101,7 @@ void note_panel_power(bool on) {
 static const char *const USER_AGENT = ::espn::kUserAgent;
 // Log names, indexed by Source.
 static const char *const HOST_NAMES[::espn::kSourceCount] = {"ESPN",    "MLB",     "HockeyTech", "F1",     "Markets",
-                                                             "Flights", "Weather", "Golf",       "NASCAR", "Creators"};
+                                                             "Flights", "Weather", "Golf",       "NASCAR", "Power"};
 
 static const uint32_t MINUTE = 60 * 1000;
 static const uint32_t SCHEDULE_INTERVAL = 6 * 60 * MINUTE;

@@ -34,6 +34,7 @@
 #include "espn_parse.h"
 #include "favorites.h"
 #include "field.h"
+#include "fireworks_view.h"
 #include "follow.h"
 #include "guard.h"
 #include "health.h"

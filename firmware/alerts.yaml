@@ -39,3 +39,13 @@ api:
     - action: clear_alert
       then:
         - lambda: homealert::clear_pop();
+    - action: show_fireworks
+      variables:
+        title: string
+        message: string
+        seconds: int
+      then:
+        - lambda: 'gameday::fireworks_play(title, message, seconds > 0 ? (uint32_t) seconds : 60);'
+    - action: stop_fireworks
+      then:
+        - lambda: gameday::fireworks_stop();
